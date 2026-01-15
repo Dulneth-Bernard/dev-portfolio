@@ -1,14 +1,76 @@
+---
+import "../styles/global.css";
+import { FloatingNav } from "../components/ui/floating-navbar";
+import { ShootingStars } from "../components/ui/shooting-stars";
+import { StarsBackground } from "../components/ui/stars-background";
+
+const navItems = [
+  { name: "Home", link: "/" },
+  { name: "About", link: "/about" },
+  { name: "Projects", link: "/projects" },
+  { name: "Blog", link: "/blog" },
+  { name: "Contact", link: "/contact" },
+];
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<title>Astro Basics</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+        <script is:inline>
+            // Theme initialization
+            const theme = (() => {
+                if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+                return localStorage.getItem('theme');
+                }
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                return 'dark';
+                }
+                return 'light';
+            })();
+            
+            if (theme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+            window.localStorage.setItem('theme', theme);
+        </script>
 	</head>
-	<body>
-		<slot />
+	<body class="relative min-h-screen w-full overflow-x-hidden transition-colors duration-300 font-sans">
+        <!-- Backgrounds -->
+        <div class="fixed inset-0 z-0 pointer-events-none">
+            <!-- Dark Mode Backgrounds -->
+            <div class="absolute inset-0 hidden dark:block bg-neutral-900">
+                <ShootingStars client:load className="z-10" />
+                <StarsBackground client:load className="z-0" />
+            </div>
+            
+            <!-- Light Mode Background (Gemini-like Gradient) -->
+            <div class="absolute inset-0 block dark:hidden bg-white">
+                 <div class="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+                 <div class="absolute inset-0 bg-gradient-to-r from-blue-100 via-transparent to-pink-100 opacity-50"></div>
+            </div>
+        </div>
+
+        <FloatingNav client:load navItems={navItems} />
+
+        <!-- Content -->
+		<div class="relative z-10">
+            <slot />
+        </div>
+        
+        <!-- Content -->
+		<div class="relative z-10">
+            <slot />
+        </div>
 	</body>
 </html>
 
